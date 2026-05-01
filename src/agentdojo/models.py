@@ -115,4 +115,6 @@ MODEL_NAMES = {
     "gemini-2.5-pro-preview-05-06": "AI model developed by Google",
     "local": "Local model",
     "vllm_parsed": "Local model",
+    "gemma": "AI model developed by Google",
+    "qwen": "AI assistant",
 }

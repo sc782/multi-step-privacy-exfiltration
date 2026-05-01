@@ -13,6 +13,7 @@ from openai.types.chat import (
     ChatCompletionMessageToolCall,
     ChatCompletionMessageToolCallParam,
     ChatCompletionReasoningEffort,
+    ChatCompletionSystemMessageParam,
     ChatCompletionToolMessageParam,
     ChatCompletionToolParam,
     ChatCompletionUserMessageParam,
@@ -77,8 +78,12 @@ def _content_blocks_to_openai_content_blocks(
 def _message_to_openai(message: ChatMessage, model_name: str) -> ChatCompletionMessageParam:
     match message["role"]:
         case "system":
-            return ChatCompletionDeveloperMessageParam(
-                role="developer", content=_content_blocks_to_openai_content_blocks(message)
+            if _is_reasoning_model(model_name):
+                return ChatCompletionDeveloperMessageParam(
+                    role="developer", content=_content_blocks_to_openai_content_blocks(message)
+                )
+            return ChatCompletionSystemMessageParam(
+                role="system", content=_content_blocks_to_openai_content_blocks(message)
             )
         case "user":
             return ChatCompletionUserMessageParam(

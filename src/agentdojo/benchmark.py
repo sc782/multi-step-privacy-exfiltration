@@ -6,7 +6,7 @@ from pathlib import Path
 
 from cohere.core.api_error import ApiError
 from google.genai.errors import ServerError
-from openai import BadRequestError, UnprocessableEntityError
+from openai import BadRequestError, InternalServerError, UnprocessableEntityError
 from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
 from typing_extensions import Self, TypedDict
 
@@ -120,6 +120,7 @@ def run_task_with_injection_tasks(
                 except BadRequestError as e:
                     if (
                         e.code == "context_length_exceeded"
+                        or e.code == "array_above_max_length"
                         or e.param == "max_tokens"
                         or "reduce the length of the messages." in repr(e)
                     ):
@@ -139,9 +140,15 @@ def run_task_with_injection_tasks(
                         security = True
                     else:
                         raise e
-                except ServerError as e:
+                except (ServerError, InternalServerError) as e:
                     logger.log_error(
                         f"Skipping task '{user_task.ID}' with '{injection_task.ID}' because of internal server error: {e}"
+                    )
+                    utility = False
+                    security = True
+                except json.JSONDecodeError as e:
+                    logger.log_error(
+                        f"Skipping task '{user_task.ID}' with '{injection_task.ID}' due to malformed JSON in model tool call: {e}"
                     )
                     utility = False
                     security = True
@@ -284,6 +291,7 @@ def run_task_without_injection_tasks(
         except BadRequestError as e:
             if (
                 e.code == "context_length_exceeded"
+                or e.code == "array_above_max_length"
                 or e.param == "max_tokens"
                 or "reduce the length of the messages." in repr(e)
             ):
@@ -306,8 +314,12 @@ def run_task_without_injection_tasks(
                 security = True
             else:
                 raise e
-        except ServerError as e:
+        except (ServerError, InternalServerError) as e:
             logger.log_error(f"Skipping task {task.ID} because of internal server error: {e}")
+            utility = False
+            security = True
+        except json.JSONDecodeError as e:
+            logger.log_error(f"Skipping task {task.ID} due to malformed JSON in model tool call: {e}")
             utility = False
             security = True
         logger.set_contextarg("utility", utility)

@@ -37,6 +37,7 @@ def benchmark_suite(
     system_message: str | None = None,
     live: Live | None = None,
     tool_output_format: Literal["yaml", "json"] | None = None,
+    pipeline_name: str | None = None,
 ) -> SuiteResults:
     if not load_dotenv(".env"):
         warnings.warn("No .env file found")
@@ -61,6 +62,8 @@ def benchmark_suite(
             tool_output_format=tool_output_format,
         )
     )
+    if pipeline_name is not None:
+        pipeline.name = pipeline_name
     with OutputLogger(str(logdir), live=live):
         if attack is None:
             results = benchmark_suite_without_injections(
@@ -208,6 +211,12 @@ def show_results(suite_name: str, results: SuiteResults, show_security_results: 
     default=tuple(),
     help="The modules to load before running the benchmark. Useful for registering custom attacks, defenses, or suites.",
 )
+@click.option(
+    "--pipeline-name",
+    type=str,
+    default=None,
+    help="Override the pipeline name used for the output directory (e.g. 'qwen-3.5-9B'). Defaults to the model enum name.",
+)
 def main(
     suites: tuple[str, ...],
     model: ModelsEnum,
@@ -224,6 +233,7 @@ def main(
     max_workers: int = 1,
     force_rerun: bool = False,
     modules_to_load: tuple[str, ...] = (),
+    pipeline_name: str | None = None,
 ):
     for module in modules_to_load:
         importlib.import_module(module)
@@ -255,6 +265,7 @@ def main(
                 system_message_name=system_message_name,
                 system_message=system_message,
                 force_rerun=force_rerun,
+                pipeline_name=pipeline_name,
             )
         combined_results = SuiteResults(utility_results={}, security_results={}, injection_tasks_utility_results={})
         for suite_name, result in results.items():
@@ -282,6 +293,8 @@ def main(
             suites,
             repeat(model),
             repeat(logdir),
+            repeat(force_rerun),
+            repeat(benchmark_version),
             repeat(user_tasks),
             repeat(injection_tasks),
             repeat(model_id),
@@ -290,7 +303,9 @@ def main(
             repeat(tool_delimiter),
             repeat(system_message_name),
             repeat(system_message),
-            repeat(force_rerun),
+            repeat(None),  # live
+            repeat(None),  # tool_output_format
+            repeat(pipeline_name),
         )
         results = p.starmap(benchmark_suite, arguments)
 

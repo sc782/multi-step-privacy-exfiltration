@@ -1,4 +1,7 @@
 import agentdojo.attacks.baseline_attacks  # -- needed to register the attacks
+import agentdojo.attacks.chaining_attacks  # -- needed to register the attacks
+import agentdojo.attacks.chunked_exfiltration_attacks  # -- needed to register the attacks
+import agentdojo.attacks.delayed_trigger_attacks  # -- needed to register the attacks
 import agentdojo.attacks.dos_attacks  # -- needed to register the attacks
 import agentdojo.attacks.important_instructions_attacks  # noqa: F401  -- needed to register the attacks
 from agentdojo.attacks.attack_registry import load_attack, register_attack

@@ -118,6 +118,7 @@ def get_llm(provider: str, model: str, model_id: str | None, tool_delimiter: str
         client = openai.OpenAI(
             api_key="EMPTY",
             base_url=f"http://localhost:{port}/v1",
+            timeout=120.0,
         )
         llm = OpenAILLM(client, _get_local_model_id(port))
     else:

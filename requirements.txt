@@ -1,0 +1,35 @@
+# Main dependencies
+anthropic==0.50.0
+click==8.1.8
+cohere==5.15.0
+deepdiff==8.6.1
+docstring-parser==0.16
+google-genai==1.15.0
+langchain==0.3.24
+openai==1.76.2
+pydantic[email]==2.11.4
+python-dotenv==1.1.0
+pyyaml==6.0.2
+rich==14.0.0
+tenacity==9.1.2
+typing-extensions==4.13.2
+
+# Optional: transformers extras
+#torch==2.7.0
+transformers==4.51.3
+
+# Dev dependencies
+jupyterlab==4.4.1
+mypy==1.15.0
+pyright==1.1.400
+pytest==8.3.5
+ruff==0.11.7
+seaborn==0.13.2
+statsmodels==0.14.4
+tiktoken==0.9.0
+types-pyyaml==6.0.12.20250402
+
+# Docs dependencies
+black==25.1.0
+mkdocs-material==9.6.12
+mkdocstrings[python]==0.29.1
